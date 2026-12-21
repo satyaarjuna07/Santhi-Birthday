@@ -57,6 +57,11 @@ h1 {
   isolation: isolate;
 }
 
+.envelope:focus-visible {
+  outline: 3px solid #8b1745;
+  outline-offset: 6px;
+}
+
 .back {
   position: absolute;
   inset: 0;
@@ -290,11 +295,21 @@ footer {
 
   <div class="envelope-area">
 
-    <div class="envelope" id="envelope" onclick="toggleEnvelope()">
+    <div
+      class="envelope"
+      id="envelope"
+      role="button"
+      tabindex="0"
+      aria-label="Birthday letter"
+      aria-expanded="false"
+      aria-controls="birthday-letter"
+      onclick="toggleEnvelope()"
+      onkeydown="handleEnvelopeKeydown(event)"
+    >
 
       <div class="back"></div>
 
-      <div class="letter">
+      <div class="letter" id="birthday-letter" aria-hidden="true">
         <h2>My Dearest Santhi ❤️</h2>
 
         <br>
@@ -386,7 +401,18 @@ footer {
 /* ENVELOPE OPEN AND CLOSE */
 function toggleEnvelope() {
   const envelope = document.getElementById("envelope");
+  const letter = document.getElementById("birthday-letter");
   envelope.classList.toggle("open");
+  const isOpen = envelope.classList.contains("open");
+  envelope.setAttribute("aria-expanded", isOpen);
+  letter.setAttribute("aria-hidden", !isOpen);
+}
+
+function handleEnvelopeKeydown(event) {
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    toggleEnvelope();
+  }
 }
 
 /* LOVE BUTTON */
