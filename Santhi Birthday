@@ -1,1 +1,464 @@
-https://satyaarjuna07.github.io/santhi-birthday-site/%60%E2%80%94viewers
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#16030b">
+  <meta name="description" content="A birthday surprise for Santhi, filled with love and favorite memories.">
+  <title>Santhi — My Whole World</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --red: #ff386d;
+      --pink: #ffafc2;
+      --gold: #ffd166;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      min-width: 320px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      background: radial-gradient(ellipse at top, #3b0719 0, #16030b 45%, #080306 100%);
+      color: #fff;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 5px;
+    }
+
+    #particle-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .main-stage {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      padding: 48px 18px 72px;
+      background: rgb(255 255 255 / 3%);
+      backdrop-filter: blur(3px);
+    }
+
+    .title,
+    .subtitle,
+    .letter strong {
+      font-family: "Great Vibes", cursive;
+      font-weight: 400;
+    }
+
+    .title {
+      margin: 8px 0;
+      color: var(--red);
+      font-size: clamp(3rem, 12vw, 5rem);
+      line-height: 1.15;
+      text-shadow: 0 0 12px var(--red), 0 0 42px rgb(255 56 109 / 65%);
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--pink);
+      font-size: clamp(1.9rem, 7vw, 3rem);
+      text-shadow: 0 0 15px #ff4d79;
+    }
+
+    .envelope-area {
+      display: grid;
+      justify-items: center;
+      margin: 64px auto 0;
+    }
+
+    .envelope {
+      position: relative;
+      width: min(220px, calc(100vw - 56px));
+      height: 150px;
+      padding: 0;
+      overflow: visible;
+      border: 0;
+      border-radius: 6px;
+      background: var(--red);
+      box-shadow: 0 10px 30px rgb(255 10 84 / 45%), 0 0 45px rgb(255 10 84 / 25%);
+      cursor: pointer;
+      perspective: 700px;
+      appearance: none;
+    }
+
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      border-radius: inherit;
+      background: #ff0a54;
+    }
+
+    .letter {
+      position: absolute;
+      top: 7px;
+      left: 10px;
+      z-index: 2;
+      width: calc(100% - 20px);
+      height: 125px;
+      padding: 14px;
+      overflow: hidden;
+      border-radius: 5px;
+      background: #fffafc;
+      color: #35252a;
+      font-size: 12px;
+      line-height: 1.5;
+      text-align: left;
+      transform: translateY(0);
+      transition: transform 650ms ease, height 650ms ease;
+      box-shadow: 0 5px 20px rgb(0 0 0 / 30%);
+    }
+
+    .letter strong {
+      color: #e51d55;
+      font-size: 21px;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 5;
+      width: 100%;
+      height: 75px;
+      background: #c9184a;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 650ms ease;
+    }
+
+    .envelope-front {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      z-index: 6;
+      width: 100%;
+      height: 75px;
+      background: #ff4778;
+      clip-path: polygon(0 100%, 50% 0, 100% 100%);
+      pointer-events: none;
+    }
+
+    .envelope[aria-expanded="true"] .envelope-flap {
+      z-index: 1;
+      transform: rotateX(180deg);
+    }
+
+    .envelope[aria-expanded="true"] .letter {
+      z-index: 10;
+      height: 245px;
+      overflow-y: auto;
+      transform: translateY(-110px);
+      overscroll-behavior: contain;
+    }
+
+    .instruction {
+      max-width: 28rem;
+      margin: 30px auto 0;
+      color: var(--pink);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .memory-track {
+      display: grid;
+      gap: 18px;
+      width: min(600px, 100%);
+      margin: 56px auto 0;
+      padding: 0;
+      list-style: none;
+      text-align: left;
+    }
+
+    .memory-card {
+      padding: 20px;
+      border-left: 5px solid var(--gold);
+      border-radius: 15px;
+      background: rgb(255 255 255 / 8%);
+      box-shadow: 0 5px 20px rgb(0 0 0 / 25%);
+      backdrop-filter: blur(10px);
+      animation: slide-in 700ms ease-out both;
+    }
+
+    .memory-card:nth-child(2) { animation-delay: 100ms; }
+    .memory-card:nth-child(3) { animation-delay: 200ms; }
+
+    .memory-card strong {
+      color: var(--gold);
+    }
+
+    .btn-love {
+      margin-top: 38px;
+      padding: 16px 28px;
+      border: 0;
+      border-radius: 50px;
+      background: linear-gradient(45deg, #ff0a54, #ff4778);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 700;
+      box-shadow: 0 0 15px #ff0a54, 0 0 35px rgb(255 10 84 / 45%);
+      cursor: pointer;
+      transition: transform 180ms ease;
+    }
+
+    .btn-love:hover { transform: translateY(-2px); }
+    .btn-love:active { transform: scale(.96); }
+
+    .big-heart {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      z-index: 10;
+      font-size: clamp(5rem, 18vw, 8rem);
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0);
+    }
+
+    .big-heart.show {
+      animation: heart-pop 1.5s ease forwards;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+      border: 0;
+    }
+
+    @keyframes slide-in {
+      from { opacity: 0; transform: translateX(-30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes heart-pop {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0); }
+      30% { opacity: 1; transform: translate(-50%, -50%) scale(1.35); }
+      70% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(2); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+  <div id="bigHeart" class="big-heart" aria-hidden="true">❤️</div>
+
+  <main class="main-stage">
+    <h1 class="title">My Love, My Life</h1>
+    <p class="subtitle">Happy Birthday, Santhi ❤️</p>
+
+    <section class="envelope-area" aria-label="Birthday letter">
+      <button
+        class="envelope"
+        id="envelope"
+        type="button"
+        aria-expanded="false"
+        aria-controls="letter"
+        aria-label="Open birthday letter"
+      >
+        <span class="envelope-back" aria-hidden="true"></span>
+        <span class="letter" id="letter">
+          <strong>My Dearest Santhi,</strong>
+          <br><br>
+          Every beat of my heart is for you. ❤️
+          <br><br>
+          From our beautiful memories in Chennai to all the moments we have shared, my love for you only grows every day.
+          <br><br>
+          You are my happiness, my beautiful world, and my forever.
+          <br><br>
+          Forever yours ❤️
+        </span>
+        <span class="envelope-flap" aria-hidden="true"></span>
+        <span class="envelope-front" aria-hidden="true"></span>
+      </button>
+      <p class="instruction" id="envelope-instruction">
+        💌 Tap or press the envelope to open your letter. Tap again to close it.
+      </p>
+    </section>
+
+    <ul class="memory-track" aria-label="Favorite memories">
+      <li class="memory-card">
+        ✨ <strong>The Best "Biwi No. 1"</strong>
+        <br><br>
+        No one compares to you. ❤️
+      </li>
+      <li class="memory-card">
+        📸 <strong>Our Perfect Selfies</strong>
+        <br><br>
+        Your smile lights up my world.
+      </li>
+      <li class="memory-card">
+        🌊 <strong>New Horizons</strong>
+        <br><br>
+        More beautiful memories are waiting for us!
+      </li>
+    </ul>
+
+    <button class="btn-love" id="loveButton" type="button">
+      ❤️ Click for More Love ❤️
+    </button>
+    <p class="sr-only" id="love-message" role="status" aria-live="polite"></p>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("particle-canvas");
+    const ctx = canvas.getContext("2d");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const particles = [];
+    let animationFrame = 0;
+
+    function resizeCanvas() {
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(window.innerWidth * ratio);
+      canvas.height = Math.round(window.innerHeight * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+
+    function addParticle(x = Math.random() * window.innerWidth, y = window.innerHeight + 20) {
+      particles.push({
+        x,
+        y,
+        size: Math.random() * 15 + 10,
+        speedY: Math.random() * 2 + 1,
+        speedX: (Math.random() - 0.5) * 1.5,
+        opacity: 1,
+        rotation: Math.random() * Math.PI * 2,
+        rotationSpeed: (Math.random() - 0.5) * 0.05
+      });
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      if (Math.random() < 0.045 && particles.length < 45) {
+        addParticle();
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const particle = particles[i];
+        particle.y -= particle.speedY;
+        particle.x += particle.speedX;
+        particle.opacity -= 0.004;
+        particle.rotation += particle.rotationSpeed;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, particle.opacity);
+        ctx.font = `${particle.size}px Arial`;
+        ctx.translate(particle.x, particle.y);
+        ctx.rotate(particle.rotation);
+        ctx.fillText("❤️", 0, 0);
+        ctx.restore();
+
+        if (particle.opacity <= 0 || particle.y < -50) {
+          particles.splice(i, 1);
+        }
+      }
+
+      animationFrame = window.requestAnimationFrame(animate);
+    }
+
+    function startAnimation() {
+      if (!reducedMotion.matches && !animationFrame) {
+        animationFrame = window.requestAnimationFrame(animate);
+      }
+    }
+
+    function stopAnimation() {
+      if (animationFrame) {
+        window.cancelAnimationFrame(animationFrame);
+        animationFrame = 0;
+      }
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      particles.length = 0;
+    }
+
+    resizeCanvas();
+    startAnimation();
+    window.addEventListener("resize", resizeCanvas);
+    reducedMotion.addEventListener("change", () => {
+      if (reducedMotion.matches) stopAnimation();
+      else startAnimation();
+    });
+
+    const envelope = document.getElementById("envelope");
+    const instruction = document.getElementById("envelope-instruction");
+
+    envelope.addEventListener("click", () => {
+      const isOpen = envelope.getAttribute("aria-expanded") === "true";
+      envelope.setAttribute("aria-expanded", String(!isOpen));
+      envelope.setAttribute("aria-label", isOpen ? "Open birthday letter" : "Close birthday letter");
+      instruction.textContent = isOpen
+        ? "💌 Tap or press the envelope to open your letter. Tap again to close it."
+        : "💌 Your letter is open. Read it here, then tap or press the envelope to close it.";
+    });
+
+    const loveButton = document.getElementById("loveButton");
+    const bigHeart = document.getElementById("bigHeart");
+    const loveMessage = document.getElementById("love-message");
+
+    loveButton.addEventListener("click", () => {
+      bigHeart.classList.remove("show");
+      void bigHeart.offsetWidth;
+      bigHeart.classList.add("show");
+      loveMessage.textContent = "Santhi, you are the most beautiful person I know. Every day is a gift because of you. I love you forever.";
+
+      if (!reducedMotion.matches) {
+        for (let i = 0; i < 50 && particles.length < 90; i++) {
+          const particle = {
+            x: window.innerWidth / 2,
+            y: window.innerHeight / 2,
+            size: Math.random() * 20 + 10,
+            speedY: Math.random() * 5 + 2,
+            speedX: (Math.random() - 0.5) * 8,
+            opacity: 1,
+            rotation: Math.random() * Math.PI * 2,
+            rotationSpeed: (Math.random() - 0.5) * 0.05
+          };
+          particles.push(particle);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
